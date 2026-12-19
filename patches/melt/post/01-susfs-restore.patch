@@ -1,0 +1,26 @@
+diff --git a/fs/namespace.c b/fs/namespace.c
+index 5215624..fbbde2b 100644
+--- a/fs/namespace.c
++++ b/fs/namespace.c
+@@ -1264,7 +1264,7 @@ static struct mount *clone_mnt(struct mount *old, struct dentry *root,
+ 	}
+ 
+ 	mnt->mnt.mnt_flags = old->mnt.mnt_flags;
+-	mnt->mnt.mnt_flags &= ~(MNT_WRITE_HOLD|MNT_MARKED|MNT_INTERNAL);
++	mnt->mnt.mnt_flags &= ~(MNT_WRITE_HOLD|MNT_MARKED|MNT_INTERNAL|MNT_UMOUNT);
+ 
+ #ifdef CONFIG_KSU_SUSFS_SUS_MOUNT
+ 	if (unlikely(is_mnt_ksu_unshared))
+diff --git a/fs/stat.c b/fs/stat.c
+index 06af499..2a74a9e 100644
+--- a/fs/stat.c
++++ b/fs/stat.c
+@@ -275,6 +275,8 @@ static int vfs_statx(int dfd, const char __user *filename, int flags,
+ 		goto out;
+ 
+ 	error = vfs_getattr(&path, stat, request_mask, flags);
++	if (error)
++		goto out_path;
+ #ifdef CONFIG_KSU_SUSFS_SUS_KSTAT
+ 	if (stat->result_mask & (STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT)) {
+ 		stat->result_mask &= ~(STATX_SUS_KSTAT_FUSE | STATX_SUS_KSTAT);
