@@ -1,0 +1,59 @@
+diff --git a/fs/namespace.c b/fs/namespace.c
+index 067d4c1..3a58eb6 100644
+--- a/fs/namespace.c
++++ b/fs/namespace.c
+@@ -1057,7 +1057,7 @@ static struct mount *clone_mnt(struct mount *old, struct dentry *root,
+ 	}
+ 
+ 	mnt->mnt.mnt_flags = old->mnt.mnt_flags;
+-	mnt->mnt.mnt_flags &= ~(MNT_WRITE_HOLD|MNT_MARKED|MNT_INTERNAL|MNT_UMOUNT);
++	mnt->mnt.mnt_flags &= ~(MNT_WRITE_HOLD|MNT_MARKED|MNT_INTERNAL);
+ 
+ 	atomic_inc(&sb->s_active);
+ 	mnt->mnt.mnt_sb = sb;
+diff --git a/fs/stat.c b/fs/stat.c
+index a1c619b..78d6c17 100644
+--- a/fs/stat.c
++++ b/fs/stat.c
+@@ -195,8 +195,6 @@ static int vfs_statx(int dfd, const char __user *filename, int flags,
+ 		goto out;
+ 
+ 	error = vfs_getattr(&path, stat, request_mask, flags);
+-	if (error)
+-		goto out_path;
+ 	stat->mnt_id = real_mount(path.mnt)->mnt_id;
+ 	stat->result_mask |= STATX_MNT_ID;
+ 	if (path.mnt->mnt_root == path.dentry)
+diff --git a/scripts/kallsyms.c b/scripts/kallsyms.c
+index 466e034..d6bcc67 100644
+--- a/scripts/kallsyms.c
++++ b/scripts/kallsyms.c
+@@ -75,6 +75,14 @@ static struct sym_arr token_syms[0x10000];
+ static unsigned char best_table[256][2];
+ static unsigned char best_table_len[256];
+ 
++
++static void usage(void)
++{
++	fprintf(stderr, "Usage: kallsyms [--all-symbols] "
++			"[--base-relative] < in.map > out.S\n");
++	exit(1);
++}
++
+ static unsigned int sym_arr_last(const struct sym_arr *arr)
+ {
+ 	return arr->cnt ? arr->sym_indexes[arr->cnt - 1] : UINT_MAX;
+@@ -108,13 +116,6 @@ static void sym_arr_free(struct sym_arr *arr)
+ 	arr->cap = 0;
+ }
+ 
+-static void usage(void)
+-{
+-	fprintf(stderr, "Usage: kallsyms [--all-symbols] "
+-			"[--base-relative] < in.map > out.S\n");
+-	exit(1);
+-}
+-
+ static char *sym_name(const struct sym_entry *s)
+ {
+ 	return (char *)s->sym + 1;
